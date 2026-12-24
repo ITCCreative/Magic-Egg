@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ITC Magic Egg — Collection Test</title><script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script><script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script><style>body{margin:0;font:16px system-ui}#status{position:fixed;top:12px;left:12px;right:12px;z-index:1000;background:#fff;color:#111;padding:14px;border-radius:10px;pointer-events:none}#basket{position:fixed;bottom: max(16px, env(safe-area-inset-bottom));left:12px;right:12px;z-index:1001;background:#fff;color:#302344;padding:14px;border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}button{font:inherit;padding:10px;border:0;border-radius:8px;background:#6537a0;color:white} </style></head><body><div id="status" role="status">Loading tracker… Allow camera access.</div><div id="basket"><strong>🧺 Basket: <span id="count">0</span> / 1</strong><button id="reset">Reset experiment</button></div><a-scene mindar-image="imageTargetSrc: https://cdn.jsdelivr.net/gh/hiukim/mind-ar-js@1.2.5/examples/image-tracking/assets/card-example/card.mind; uiScanning: no;" color-space="sRGB" renderer="colorManagement: true, physicallyCorrectLights: true" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false"><a-camera position="0 0 0" look-controls="enabled: false"></a-camera><a-entity id="target" mindar-image-target="targetIndex: 0"><a-entity id="egg" position="0 0 0.30" animation="property: position; from: 0 0 0.30; to: 0 0 0.38; dir: alternate; loop: true; dur: 1400; easing: easeInOutSine">
+<a-entity rotation="0 0 0" animation="property: rotation; to: 0 360 0; loop: true; dur: 5000; easing: linear">
+<a-sphere id="hit" radius="0.18" scale="1 1.4 1" material="color: #b879ef; roughness: 0.35; metalness: 0.1"></a-sphere>
+<a-torus position="0 0 0" rotation="90 0 0" radius="0.18" radius-tubular="0.009" color="#ffd76a"></a-torus>
+<a-torus position="0 0.10 0" rotation="90 0 0" radius="0.165" radius-tubular="0.008" color="#72e6cf"></a-torus>
+<a-sphere position="0 0 0.18" radius="0.025" color="#fff1ad"></a-sphere>
+<a-sphere position="0 0 -0.18" radius="0.025" color="#fff1ad"></a-sphere>
+</a-entity></a-entity></a-entity></a-scene><script>
+const statusEl=document.getElementById('status');
+const scene=document.querySelector('a-scene'), target=document.getElementById('target'), egg=document.getElementById('egg'), hit=document.getElementById('hit');
+const count=document.getElementById('count');
+const key='itc-magic-egg-ar-01';
+let collected=false, tracked=false, ready=false, storageOK=true;
+try { collected=localStorage.getItem(key)==='yes'; } catch(e){storageOK=false;}
+function render(){egg.setAttribute('visible',!collected);count.textContent=collected?'1':'0';statusEl.textContent=(collected?'Magic Egg collected!':tracked?'Magic Egg found! Tap the egg.':ready?'Point at the sample card.':'Loading tracker… Allow camera access.')+(!storageOK?' (Storage unavailable; progress may not survive refresh.)':'');}
+scene.addEventListener('arReady',()=>{ready=true;render()});
+scene.addEventListener('arError',()=>{statusEl.textContent='AR startup failed. Check camera permission and internet connection.'});
+target.addEventListener('targetFound',()=>{tracked=true;render()});
+target.addEventListener('targetLost',()=>{tracked=false;render()});
+const ray=new THREE.Raycaster(), point=new THREE.Vector2();
+function tap(e){if(!tracked||collected||!scene.camera||!scene.canvas)return;const r=scene.canvas.getBoundingClientRect();if(!r.width||!r.height)return;point.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);scene.object3D.updateMatrixWorld(true);ray.setFromCamera(point,scene.camera);if(!ray.intersectObject(egg.object3D,true).some(x=>x.object.isMesh))return;collected=true;try{localStorage.setItem(key,'yes')}catch(err){storageOK=false}render();}
+function attach(){scene.canvas.addEventListener('click',tap)}
+if(scene.canvas)attach();else scene.addEventListener('render-target-loaded',attach,{once:true});
+document.getElementById('reset').addEventListener('click',()=>{collected=false;try{localStorage.removeItem(key)}catch(e){storageOK=false}render()});
+render();
+</script></body></html>
