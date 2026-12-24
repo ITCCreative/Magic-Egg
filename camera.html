@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ITC Camera Test</title><style>body{font:17px system-ui;background:#151522;color:white;margin:0;padding:24px;max-width:650px;margin:auto}video{width:100%;min-height:180px;background:#292938;border-radius:12px}button{font:inherit;padding:14px;margin:8px 4px 8px 0;border:0;border-radius:8px}#status{line-height:1.5}</style></head><body><h1>Magic Egg — Camera Test</h1><p>ITC Interactive Theater Laboratory</p><video id="preview" autoplay muted playsinline></video><div><button id="start">Start camera</button><button id="stop" disabled>Stop camera</button></div><p id="status" role="status">Camera is off.</p><script>
+const video=document.querySelector('#preview');
+const start=document.querySelector('#start');
+const stop=document.querySelector('#stop');
+const status=document.querySelector('#status');
+let stream=null;
+function stopCamera(){if(stream)stream.getTracks().forEach(track=>track.stop());stream=null;video.srcObject=null;start.disabled=false;stop.disabled=true;status.textContent='Camera is off.';}
+start.addEventListener('click',async()=>{start.disabled=true;status.textContent='Requesting camera permission…';try{if(!navigator.mediaDevices?.getUserMedia)throw new Error('Camera access unavailable. Open this page using HTTPS in Safari or Chrome.');stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});video.srcObject=stream;await video.play();stop.disabled=false;status.textContent='Camera is active. Point it at an object.';}catch(error){stopCamera();status.textContent='Camera could not start: '+error.name+' — '+error.message;}});
+stop.addEventListener('click',stopCamera);window.addEventListener('pagehide',stopCamera);
+</script></body></html>
