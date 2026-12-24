@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ITC Magic Egg — Test 1</title>
+<style>body{font-family:system-ui,sans-serif;background:#f7f1ff;color:#302344;text-align:center;padding:32px}button{font-size:1.2rem;padding:14px 24px;border:0;border-radius:14px;background:#6b36b8;color:white}#egg{font-size:100px;margin:24px}#status{font-weight:bold}</style></head>
+<body><h1>🥚 The Magic Egg</h1><p>Experiment 01 · Test 1: Digital basket</p><div id="egg" role="img" aria-label="Easter egg">🥚</div><button id="collect">Collect the egg</button><h2>🧺 Basket: <span id="count">0</span> / 1</h2><p id="status" aria-live="polite">Egg ready to collect.</p><button id="reset" style="background:#555;font-size:0.9rem">Reset experiment</button>
+<script>
+const key='itc-magic-egg-01';
+const egg=document.getElementById('egg');const count=document.getElementById('count');const status=document.getElementById('status');const collect=document.getElementById('collect');
+function render(){const found=localStorage.getItem(key)==='yes';count.textContent=found?'1':'0';egg.style.visibility=found?'hidden':'visible';collect.disabled=found;collect.textContent=found?'Collected!':'Collect the egg';status.textContent=found?'Success! The egg is in your basket.':'Egg ready to collect.'}
+collect.addEventListener('click',()=>{localStorage.setItem(key,'yes');render()});
+document.getElementById('reset').addEventListener('click',()=>{localStorage.removeItem(key);render()});render();
+</script></body></html>
